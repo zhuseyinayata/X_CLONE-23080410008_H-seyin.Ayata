@@ -1,0 +1,6 @@
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+cassandra-driver==3.29.1
+pydantic==2.6.4
+bcrypt==4.1.2
+aiosmtplib==3.0.1

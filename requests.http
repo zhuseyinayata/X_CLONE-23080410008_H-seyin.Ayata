@@ -1,0 +1,203 @@
+### ============================================
+### X Clone API — Test Requests
+### VS Code REST Client / IntelliJ HTTP Client
+### ============================================
+
+### --- Health Check ---
+GET http://localhost:3000/health
+
+### --- Register User 1 (alice) ---
+POST http://localhost:3000/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "display_name": "Alice",
+  "bio": "Merhaba! Ben Alice."
+}
+
+### --- Register User 2 (bob) ---
+POST http://localhost:3000/register
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "display_name": "Bob Yilmaz",
+  "bio": "Yazilimci"
+}
+
+### --- Register with email and password ---
+POST http://localhost:3000/register
+Content-Type: application/json
+
+{
+  "username": "mehmet",
+  "display_name": "Mehmet Demir",
+  "email": "mehmet@example.com",
+  "password": "sifre123",
+  "bio": "Full-stack developer"
+}
+
+### --- Duplicate username (expect 409) ---
+POST http://localhost:3000/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "display_name": "Alice 2"
+}
+
+### --- Get User Profile ---
+GET http://localhost:3000/users/alice
+
+### --- Get User Profile (bob) ---
+GET http://localhost:3000/users/bob
+
+### --- Tweet (replace USER_ID with alice's user_id) ---
+POST http://localhost:3000/tweets
+Content-Type: application/json
+
+{
+  "user_id": "{{alice_user_id}}",
+  "content": "Merhaba dunya! #scylladb #nosql ilk tweetim"
+}
+
+### --- Tweet with hashtags ---
+POST http://localhost:3000/tweets
+Content-Type: application/json
+
+{
+  "user_id": "{{alice_user_id}}",
+  "content": "ScyllaDB ile query-driven design harika! #scylladb #yazilim #teknoloji"
+}
+
+### --- Tweet (bob) ---
+POST http://localhost:3000/tweets
+Content-Type: application/json
+
+{
+  "user_id": "{{bob_user_id}}",
+  "content": "Docker Compose ile microservice deploy #docker #devops"
+}
+
+### --- Tweet too long (expect 400, >280 chars) ---
+POST http://localhost:3000/tweets
+Content-Type: application/json
+
+{
+  "user_id": "{{alice_user_id}}",
+  "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit."
+}
+
+### --- User Timeline (alice's own tweets) ---
+GET http://localhost:3000/users/alice/tweets
+
+### --- User Timeline with pagination ---
+GET http://localhost:3000/users/alice/tweets?limit=5
+
+### --- User Timeline with cursor ---
+GET http://localhost:3000/users/alice/tweets?cursor={{tweet_id}}&limit=5
+
+### --- Follow: bob follows alice ---
+POST http://localhost:3000/follow
+Content-Type: application/json
+
+{
+  "follower_id": "{{bob_user_id}}",
+  "followee_id": "{{alice_user_id}}"
+}
+
+### --- Home Timeline (bob should see alice's tweets) ---
+GET http://localhost:3000/timeline/{{bob_user_id}}
+
+### --- Home Timeline with pagination ---
+GET http://localhost:3000/timeline/{{bob_user_id}}?limit=10&cursor={{tweet_id}}
+
+### --- Like a tweet ---
+POST http://localhost:3000/tweets/{{tweet_id}}/like
+
+### --- Like same tweet again (counter increments) ---
+POST http://localhost:3000/tweets/{{tweet_id}}/like
+
+### --- Get like count ---
+GET http://localhost:3000/tweets/{{tweet_id}}/likes
+
+### --- Hashtag: today's scylladb tweets ---
+GET http://localhost:3000/hashtags/scylladb
+
+### --- Hashtag: specific date ---
+GET http://localhost:3000/hashtags/scylladb?date=2026-04-09
+
+### --- Hashtag: nosql ---
+GET http://localhost:3000/hashtags/nosql
+
+### --- Trending hashtags ---
+GET http://localhost:3000/trending
+
+### --- Unfollow: bob unfollows alice ---
+DELETE http://localhost:3000/follow
+Content-Type: application/json
+
+{
+  "follower_id": "{{bob_user_id}}",
+  "followee_id": "{{alice_user_id}}"
+}
+
+### --- Followers list ---
+GET http://localhost:3000/users/alice/followers
+
+### --- Following list ---
+GET http://localhost:3000/users/bob/following
+
+### --- Reply to a tweet ---
+POST http://localhost:3000/tweets/{{tweet_id}}/replies
+Content-Type: application/json
+
+{
+  "user_id": "{{bob_user_id}}",
+  "content": "Harika tweet! Katiliyorum."
+}
+
+### --- Get replies ---
+GET http://localhost:3000/tweets/{{tweet_id}}/replies
+
+### --- Repost a tweet ---
+POST http://localhost:3000/tweets/{{tweet_id}}/repost
+Content-Type: application/json
+
+{
+  "user_id": "{{bob_user_id}}"
+}
+
+### --- Bookmark a tweet ---
+POST http://localhost:3000/bookmarks
+Content-Type: application/json
+
+{
+  "user_id": "{{bob_user_id}}",
+  "tweet_id": "{{tweet_id}}"
+}
+
+### --- List bookmarks ---
+GET http://localhost:3000/bookmarks/{{bob_user_id}}
+
+### --- Search ---
+GET http://localhost:3000/search?q=scylladb
+
+### --- Search users only ---
+GET http://localhost:3000/search?q=alice&type=users
+
+### --- Get single tweet ---
+GET http://localhost:3000/tweets/{{tweet_id}}
+
+### --- Get liked-by list ---
+GET http://localhost:3000/tweets/{{tweet_id}}/liked-by
+
+### --- Get reposted-by list ---
+GET http://localhost:3000/tweets/{{tweet_id}}/reposted-by
+
+### --- Notifications ---
+GET http://localhost:3000/notifications/{{alice_user_id}}
+
+### --- Unread notification count ---
+GET http://localhost:3000/notifications/{{alice_user_id}}/unread-count
